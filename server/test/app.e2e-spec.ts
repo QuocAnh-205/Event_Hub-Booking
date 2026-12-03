@@ -167,6 +167,7 @@ describe('Sự kiện', () => {
   it('chi tiết sự kiện có người tổ chức; 404 khi không tồn tại', async () => {
     const e = await http().get('/events/e1').expect(200);
     expect(e.body).toMatchObject({ id: 'e1', organizer: { id: 'o1', name: 'Ashfak Sayem' }, title: { vi: 'Đại nhạc hội International Band' } });
+    expect(e.body).toMatchObject({ lat: 21.0062, lng: 105.786 }); // toạ độ thật cho Google Maps
     const nf = await http().get('/events/nope').expect(404);
     expect(nf.body.message).toBe('errors.notFound');
   });
@@ -180,6 +181,9 @@ describe('Sự kiện', () => {
       .expect(201);
     expect(c.body).toMatchObject({ organizerId: 'demo', createdByUser: true, thumb: 'evGuitar', going: 0 });
     expect(new Date(c.body.end).getTime() - new Date(c.body.start).getTime()).toBe(3 * 3600000);
+    // Không gửi toạ độ: đặt gần trung tâm Hà Nội để vẫn hiện trên bản đồ
+    expect(Math.abs(c.body.lat - 21.0285)).toBeLessThan(0.05);
+    expect(Math.abs(c.body.lng - 105.8542)).toBeLessThan(0.05);
     const found = await http().get('/events?q=dem%20nhac%20thu').expect(200);
     expect(found.body.map((e: { id: string }) => e.id)).toContain(c.body.id);
     await http().post('/events').set(auth(demo)).send({ title: 'x', category: 'music', start, venue: 'a', address: 'b', price: -1 }).expect(400);

@@ -199,6 +199,7 @@ export const en: Dict = {
     search: 'Search events, places...',
     myLocation: 'My location',
     empty: 'No matching events nearby',
+    locationDenied: 'Could not get your location. Allow EventHub to access your location in Settings.',
   },
   profile: {
     title: 'Profile',

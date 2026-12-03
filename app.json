@@ -55,7 +55,13 @@
       "./plugins/withHighRefreshRate",
       "expo-asset",
       "expo-status-bar",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "EventHub cần vị trí của bạn để hiển thị các sự kiện gần bạn trên bản đồ."
+        }
+      ]
     ],
     "scheme": "eventhub",
     "experiments": {

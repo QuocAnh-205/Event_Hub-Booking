@@ -197,6 +197,7 @@ export const vi = {
     search: 'Tìm sự kiện, địa điểm...',
     myLocation: 'Vị trí của tôi',
     empty: 'Không có sự kiện phù hợp quanh đây',
+    locationDenied: 'Không lấy được vị trí. Hãy cho phép EventHub truy cập vị trí trong Cài đặt.',
   },
   profile: {
     title: 'Cá nhân',

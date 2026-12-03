@@ -108,7 +108,8 @@ npx expo start --web        # hoặc: npm run web
 
 Trình duyệt mở `http://localhost:8081`, app hiển thị trong khung điện thoại 375x812 như Figma.
 App gọi API ở `http://localhost:4000`. Cách này nhanh nhất để thử, không cần điện thoại hay Wi-Fi.
-Camera, ghi âm và chia sẻ tệp hoạt động hạn chế trên web.
+Camera, ghi âm và chia sẻ tệp hoạt động hạn chế trên web. Màn Bản đồ trên web dùng ảnh bản đồ tĩnh,
+vì Google Maps (`react-native-maps`) chỉ chạy trên Android/iOS.
 
 #### 4.3. Máy ảo Android (Android Studio)
 
@@ -159,6 +160,14 @@ hoặc gọi WebRTC thật sau này.
   npx eas-cli@latest build --profile development --platform android
   ```
   Cài APK được tạo ra lên điện thoại, rồi chạy `npx expo start` và mở app vừa cài.
+
+**Google Maps (màn Bản đồ):** Expo Go có sẵn Google Maps nên không cần làm gì. Bản build riêng cần
+**Google Maps API key** (Google Cloud → bật *Maps SDK for Android* → tạo key, giới hạn theo package `com.eventhub.app`
+và SHA-1). Thêm vào `plugins` trong `app.json` rồi build lại:
+```json
+["react-native-maps", { "androidGoogleMapsApiKey": "YOUR_KEY" }]
+```
+Không đưa key thật lên GitHub công khai: dùng `app.config.js` đọc `process.env.GOOGLE_MAPS_API_KEY`.
 
 Bản build release (`--profile production`) không còn Metro để suy ra địa chỉ server. Phải đặt `EXPO_PUBLIC_API_URL`
 trỏ tới backend đã deploy dùng **HTTPS**, vì Android chặn HTTP thường trong bản release.

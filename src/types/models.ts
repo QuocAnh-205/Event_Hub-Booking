@@ -43,6 +43,9 @@ export interface EventItem {
   /** Vị trí ghim trên ảnh bản đồ (toạ độ ảnh 1023x889). */
   mapX: number;
   mapY: number;
+  /** Toạ độ thật (Google Maps). Không có thì sự kiện không hiện trên bản đồ thật. */
+  lat?: number | null;
+  lng?: number | null;
   createdByUser?: boolean;
 }
 

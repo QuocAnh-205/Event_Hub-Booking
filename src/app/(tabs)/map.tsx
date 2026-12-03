@@ -1,24 +1,22 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useMemo, useRef, useState } from 'react';
-import { Animated, FlatList, PanResponder, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import React, { useMemo, useRef, useState } from 'react';
+import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { EventRow } from '../../components/event/EventCards';
+import { EventMap } from '../../components/map/EventMap';
+import type { EventMapHandle } from '../../components/map/types';
 import { CATEGORY_ICON, FilterSheet } from '../../components/sheets/FilterSheet';
-import { Img, T } from '../../components/ui/core';
+import { toast } from '../../components/ui/Toast';
+import { T } from '../../components/ui/core';
 import { Category, EventItem } from '../../types/models';
-import { Icon, SvgName } from '../../icons/Icon';
+import { Icon } from '../../icons/Icon';
 import { useApp } from '../../store/AppStore';
 import { colors, shadows, type } from '../../theme';
 import { matchesFilter } from '../../utils/filter';
-import { useInsets, useScreen } from '../../utils/layout';
+import { useInsets } from '../../utils/layout';
 import { searchable, useI18n } from '../../i18n';
 
-// Ảnh bản đồ trong Figma: rect (-623,-77) 1023x889, độ mờ 0.6 trên nền #F9F9F9
-const MAP_W = 1023;
-const MAP_H = 889;
-const START = { x: -623, y: -77 };
-const PIN: Record<Category, SvgName> = { music: 'pin_music', food: 'pin_food', art: 'pin_art', sports: 'pin_sports' };
 const CHIPS: { key: Category; color: string }[] = [
   { key: 'sports', color: colors.sports },
   { key: 'music', color: colors.music },
@@ -30,14 +28,14 @@ const TAB_BAR = 88;
 
 export default function MapScreen() {
   const app = useApp();
-  const { t, l } = useI18n();
+  const { t } = useI18n();
   const insets = useInsets();
-  const screen = useScreen();
   const [cat, setCat] = useState<Category | null>(null);
   const [q, setQ] = useState('');
   const [selected, setSelected] = useState(0);
   const [filterOpen, setFilterOpen] = useState(false);
   const list = useRef<FlatList<EventItem>>(null);
+  const map = useRef<EventMapHandle>(null);
 
   const events = useMemo(
     () =>
@@ -50,60 +48,32 @@ export default function MapScreen() {
     [app.upcoming, app.filter, cat, q],
   );
 
-  // Kéo bản đồ: dùng offset của Animated.ValueXY, thả tay thì bật về trong giới hạn ảnh
-  const [pos] = useState(() => new Animated.ValueXY(START));
-  const clamp = useCallback(
-    (x: number, y: number) => ({
-      x: Math.min(0, Math.max(screen.width - MAP_W, x)),
-      y: Math.min(0, Math.max(screen.height - MAP_H, y)),
-    }),
-    [screen.width, screen.height],
-  );
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) + Math.abs(g.dy) > 4,
-        onPanResponderGrant: () => pos.extractOffset(),
-        onPanResponderMove: Animated.event([null, { dx: pos.x, dy: pos.y }], { useNativeDriver: false }),
-        onPanResponderRelease: () => {
-          pos.flattenOffset();
-          pos.stopAnimation((v) => Animated.spring(pos, { toValue: clamp(v.x, v.y), useNativeDriver: false, bounciness: 0 }).start());
-        },
-      }),
-    [pos, clamp],
-  );
-
-  const moveTo = (target: { x: number; y: number }) =>
-    Animated.spring(pos, { toValue: target, useNativeDriver: false, bounciness: 0 }).start();
-
   const focus = (i: number, scrollList = true) => {
     const e = events[i];
     if (!e) return;
     setSelected(i);
-    moveTo(clamp(screen.width / 2 - e.mapX - 21, screen.height / 2.6 - e.mapY));
+    map.current?.focus(e);
     if (scrollList) list.current?.scrollToOffset({ offset: i * CARD_STEP, animated: true });
   };
 
-  const recenter = () => moveTo(START);
+  const locate = async () => {
+    if (!(await map.current?.locate())) toast(t.map.locationDenied, true);
+  };
 
   const top = Math.max(insets.top - 19, 25);
 
   return (
     <View style={{ flex: 1, backgroundColor: '#F9F9F9', overflow: 'hidden' }}>
       <StatusBar style="dark" />
-      <Animated.View {...pan.panHandlers} style={[st.map, { transform: pos.getTranslateTransform() }]}>
-        <Img src="map" style={{ width: MAP_W, height: MAP_H, opacity: 0.6 }} contentFit="fill" />
-        {events.map((e, i) => (
-          <Pressable
-            key={e.id}
-            onPress={() => focus(i)}
-            accessibilityLabel={l(e.title)}
-            style={[st.pin, { left: e.mapX, top: e.mapY, transform: [{ scale: i === selected ? 1.15 : 1 }], zIndex: i === selected ? 2 : 1 }]}
-          >
-            <Icon name={PIN[e.category]} width={42} />
-          </Pressable>
-        ))}
-      </Animated.View>
+      <EventMap
+        ref={map}
+        events={events}
+        selectedId={events[selected]?.id}
+        onSelect={(id) => focus(events.findIndex((e) => e.id === id))}
+        cityId={app.filter.location}
+        topInset={top + 120}
+        bottomInset={TAB_BAR + 12 + 120}
+      />
 
       <LinearGradient pointerEvents="none" colors={['#FFFFFF', 'rgba(255,255,255,0)']} style={[st.fade, { top: 0, opacity: 0.43 }]} />
 
@@ -120,7 +90,7 @@ export default function MapScreen() {
             style={st.searchInput}
           />
         </View>
-        <Pressable onPress={recenter} style={st.squareBtn} accessibilityLabel={t.map.myLocation}>
+        <Pressable onPress={locate} style={st.squareBtn} accessibilityLabel={t.map.myLocation}>
           <Icon name="target" size={22} />
         </Pressable>
       </View>
@@ -189,8 +159,6 @@ export default function MapScreen() {
 }
 
 const st = StyleSheet.create({
-  map: { position: 'absolute', left: 0, top: 0, width: MAP_W, height: MAP_H },
-  pin: { position: 'absolute' },
   fade: { position: 'absolute', left: 0, right: 0, height: 181 },
   topRow: { position: 'absolute', left: 25, right: 25, flexDirection: 'row', justifyContent: 'space-between' },
   searchBox: {

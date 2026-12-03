@@ -10,6 +10,22 @@ import { CreateEventDto, ListEventsQuery, ReviewDto, UpdateEventDto } from './ev
 import { eventSearchText } from './search-text.js';
 
 /** Ảnh nhỏ mặc định theo danh mục (giống màn tạo sự kiện của app). */
+/** Toạ độ trung tâm thành phố (khớp src/constants/geo.ts của app). */
+const CITY_CENTER: Record<string, [number, number]> = {
+  hanoi: [21.0285, 105.8542],
+  hcm: [10.7769, 106.7009],
+  danang: [16.0544, 108.2022],
+  haiphong: [20.8449, 106.6881],
+  cantho: [10.0452, 105.7469],
+  hue: [16.4637, 107.5909],
+  nhatrang: [12.2388, 109.1967],
+};
+/** Điểm ngẫu nhiên trong bán kính ~3 km quanh trung tâm thành phố. */
+const nearCity = (city?: string) => {
+  const [lat, lng] = CITY_CENTER[city ?? ''] ?? CITY_CENTER.hanoi;
+  return { lat: lat + (Math.random() - 0.5) * 0.05, lng: lng + (Math.random() - 0.5) * 0.05 };
+};
+
 const THUMB: Record<string, string> = { sports: 'evSneakers', music: 'evGuitar', food: 'evCollage', art: 'evLeadership' };
 
 
@@ -75,8 +91,8 @@ export class EventsService {
       // Không có toạ độ: ghim ngẫu nhiên trong vùng bản đồ của app (giống bản demo)
       mapX: d.mapX ?? 680 + Math.round(Math.random() * 260),
       mapY: d.mapY ?? 260 + Math.round(Math.random() * 420),
-      lat: d.lat,
-      lng: d.lng,
+      // Chưa chọn vị trí trên bản đồ: đặt gần trung tâm thành phố (mặc định Hà Nội) để vẫn hiện trên Google Maps
+      ...(d.lat !== undefined && d.lng !== undefined ? { lat: d.lat, lng: d.lng } : nearCity(d.city)),
       organizerId: userId,
       createdByUser: true,
     };

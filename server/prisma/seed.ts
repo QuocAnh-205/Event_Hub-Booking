@@ -104,19 +104,22 @@ interface SeedEvent {
   going: number;
   mapX: number;
   mapY: number;
+  /** Toạ độ thật của địa điểm (Google Maps) */
+  lat: number;
+  lng: number;
 }
 
 const EVENTS: SeedEvent[] = [
-  { id: 'e1', title: L('International Band Music Concert', 'Đại nhạc hội International Band'), category: 'music', start: day(3, 19), end: day(3, 22, 30), venue: L('National Convention Center', 'Trung tâm Hội nghị Quốc gia'), address: L('Me Tri, Nam Tu Liem, Hanoi', 'Mễ Trì, Nam Từ Liêm, Hà Nội'), city: 'hanoi', price: 1_200_000, thumb: 'evJomalone', organizerId: 'o1', going: 20, mapX: 704, mapY: 344 },
-  { id: 'e2', title: L("Jo Malone London's Mother's Day Presents", 'Quà tặng Ngày của Mẹ – Jo Malone London'), category: 'art', start: day(4, 17, 30), end: day(4, 20), venue: L('Fine Arts Museum', 'Bảo tàng Mỹ thuật'), address: L('97A Pho Duc Chinh, District 1, HCMC', '97A Phó Đức Chính, Quận 1, TP.HCM'), city: 'hcm', price: 450_000, thumb: 'evJomalone', organizerId: 'o2', going: 34, mapX: 880, mapY: 414 },
-  { id: 'e3', title: L('A Virtual Evening of Smooth Jazz', 'Đêm nhạc Jazz lãng mạn'), category: 'music', start: day(5, 20), end: day(5, 22), venue: L('Polygon Musik', 'Polygon Musik'), address: L('Hoan Kiem, Hanoi', 'Hoàn Kiếm, Hà Nội'), city: 'hanoi', price: 300_000, thumb: 'evGuitar', organizerId: 'o2', going: 52, mapX: 760, mapY: 580 },
-  { id: 'e4', title: L("Women's Leadership Conference 2026", 'Hội nghị Phụ nữ Lãnh đạo 2026'), category: 'art', start: day(7, 8, 30), end: day(7, 17), venue: L('GEM Center', 'GEM Center'), address: L('8 Nguyen Binh Khiem, District 1, HCMC', '8 Nguyễn Bỉnh Khiêm, Quận 1, TP.HCM'), city: 'hcm', price: 800_000, thumb: 'evLeadership', organizerId: 'o2', going: 120, mapX: 668, mapY: 660 },
-  { id: 'e5', title: L('International Kids Safe Parents Night Out', 'Đêm hội gia đình – Vui chơi an toàn cho bé'), category: 'food', start: day(9, 17), end: day(9, 21), venue: L('Thong Nhat Park', 'Công viên Thống Nhất'), address: L('Hai Ba Trung, Hanoi', 'Hai Bà Trưng, Hà Nội'), city: 'hanoi', price: 150_000, thumb: 'evKids', organizerId: 'o1', going: 18, mapX: 848, mapY: 270 },
-  { id: 'e6', title: L('Collectivity Plays the Music of Jimi', 'Collectivity – Tri ân Jimi Hendrix'), category: 'music', start: day(12, 21), end: day(12, 23, 30), venue: L('Hard Rock Cafe', 'Hard Rock Cafe'), address: L('District 1, HCMC', 'Quận 1, TP.HCM'), city: 'hcm', price: 350_000, thumb: 'evSneakers', organizerId: 'o1', going: 64, mapX: 930, mapY: 540 },
-  { id: 'e7', title: L('International Gala Music Festival', 'Lễ hội Âm nhạc Gala Quốc tế'), category: 'music', start: day(15, 16), end: day(15, 23), venue: L('Nguyen Hue Walking Street', 'Phố đi bộ Nguyễn Huệ'), address: L('District 1, HCMC', 'Quận 1, TP.HCM'), city: 'hcm', price: 1_500_000, thumb: 'evJazzband', organizerId: 'o1', going: 300, mapX: 640, mapY: 470 },
-  { id: 'e8', title: L('Night Match: Hanoi FC vs CAHN', 'Trận cầu đêm: Hà Nội FC vs Công an HN'), category: 'sports', start: day(1, 19, 15), end: day(1, 21, 30), venue: L('Hang Day Stadium', 'Sân vận động Hàng Đẫy'), address: L('Dong Da, Hanoi', 'Đống Đa, Hà Nội'), city: 'hanoi', price: 200_000, thumb: 'evSneakers', organizerId: 'o1', going: 210, mapX: 746, mapY: 493 },
-  { id: 'e9', title: L('Street Food & Music Fair', 'Lễ hội Ẩm thực đường phố & Âm nhạc'), category: 'food', start: day(2, 16), end: day(2, 22), venue: L('Ho Thi Ky Food Street', 'Phố ẩm thực Hồ Thị Kỷ'), address: L('District 10, HCMC', 'Quận 10, TP.HCM'), city: 'hcm', price: 50_000, thumb: 'evCollage', organizerId: 'o2', going: 80, mapX: 900, mapY: 700 },
-  { id: 'e10', title: L('Contemporary Art Exhibition', 'Triển lãm Nghệ thuật Đương đại'), category: 'art', start: day(-10, 9), end: day(-10, 18), venue: L('Heritage Space', 'Heritage Space'), address: L('Dong Da, Hanoi', 'Đống Đa, Hà Nội'), city: 'hanoi', price: 100_000, thumb: 'evLeadership', organizerId: 'o2', going: 45, mapX: 800, mapY: 230 },
+  { id: 'e1', title: L('International Band Music Concert', 'Đại nhạc hội International Band'), category: 'music', start: day(3, 19), end: day(3, 22, 30), venue: L('National Convention Center', 'Trung tâm Hội nghị Quốc gia'), address: L('Me Tri, Nam Tu Liem, Hanoi', 'Mễ Trì, Nam Từ Liêm, Hà Nội'), city: 'hanoi', price: 1_200_000, thumb: 'evJomalone', organizerId: 'o1', going: 20, mapX: 704, mapY: 344, lat: 21.0062, lng: 105.786 },
+  { id: 'e2', title: L("Jo Malone London's Mother's Day Presents", 'Quà tặng Ngày của Mẹ – Jo Malone London'), category: 'art', start: day(4, 17, 30), end: day(4, 20), venue: L('Fine Arts Museum', 'Bảo tàng Mỹ thuật'), address: L('97A Pho Duc Chinh, District 1, HCMC', '97A Phó Đức Chính, Quận 1, TP.HCM'), city: 'hcm', price: 450_000, thumb: 'evJomalone', organizerId: 'o2', going: 34, mapX: 880, mapY: 414, lat: 10.7699, lng: 106.6993 },
+  { id: 'e3', title: L('A Virtual Evening of Smooth Jazz', 'Đêm nhạc Jazz lãng mạn'), category: 'music', start: day(5, 20), end: day(5, 22), venue: L('Polygon Musik', 'Polygon Musik'), address: L('Hoan Kiem, Hanoi', 'Hoàn Kiếm, Hà Nội'), city: 'hanoi', price: 300_000, thumb: 'evGuitar', organizerId: 'o2', going: 52, mapX: 760, mapY: 580, lat: 21.0287, lng: 105.8524 },
+  { id: 'e4', title: L("Women's Leadership Conference 2026", 'Hội nghị Phụ nữ Lãnh đạo 2026'), category: 'art', start: day(7, 8, 30), end: day(7, 17), venue: L('GEM Center', 'GEM Center'), address: L('8 Nguyen Binh Khiem, District 1, HCMC', '8 Nguyễn Bỉnh Khiêm, Quận 1, TP.HCM'), city: 'hcm', price: 800_000, thumb: 'evLeadership', organizerId: 'o2', going: 120, mapX: 668, mapY: 660, lat: 10.7875, lng: 106.7055 },
+  { id: 'e5', title: L('International Kids Safe Parents Night Out', 'Đêm hội gia đình – Vui chơi an toàn cho bé'), category: 'food', start: day(9, 17), end: day(9, 21), venue: L('Thong Nhat Park', 'Công viên Thống Nhất'), address: L('Hai Ba Trung, Hanoi', 'Hai Bà Trưng, Hà Nội'), city: 'hanoi', price: 150_000, thumb: 'evKids', organizerId: 'o1', going: 18, mapX: 848, mapY: 270, lat: 21.0158, lng: 105.8434 },
+  { id: 'e6', title: L('Collectivity Plays the Music of Jimi', 'Collectivity – Tri ân Jimi Hendrix'), category: 'music', start: day(12, 21), end: day(12, 23, 30), venue: L('Hard Rock Cafe', 'Hard Rock Cafe'), address: L('District 1, HCMC', 'Quận 1, TP.HCM'), city: 'hcm', price: 350_000, thumb: 'evSneakers', organizerId: 'o1', going: 64, mapX: 930, mapY: 540, lat: 10.779, lng: 106.702 },
+  { id: 'e7', title: L('International Gala Music Festival', 'Lễ hội Âm nhạc Gala Quốc tế'), category: 'music', start: day(15, 16), end: day(15, 23), venue: L('Nguyen Hue Walking Street', 'Phố đi bộ Nguyễn Huệ'), address: L('District 1, HCMC', 'Quận 1, TP.HCM'), city: 'hcm', price: 1_500_000, thumb: 'evJazzband', organizerId: 'o1', going: 300, mapX: 640, mapY: 470, lat: 10.774, lng: 106.7038 },
+  { id: 'e8', title: L('Night Match: Hanoi FC vs CAHN', 'Trận cầu đêm: Hà Nội FC vs Công an HN'), category: 'sports', start: day(1, 19, 15), end: day(1, 21, 30), venue: L('Hang Day Stadium', 'Sân vận động Hàng Đẫy'), address: L('Dong Da, Hanoi', 'Đống Đa, Hà Nội'), city: 'hanoi', price: 200_000, thumb: 'evSneakers', organizerId: 'o1', going: 210, mapX: 746, mapY: 493, lat: 21.0297, lng: 105.827 },
+  { id: 'e9', title: L('Street Food & Music Fair', 'Lễ hội Ẩm thực đường phố & Âm nhạc'), category: 'food', start: day(2, 16), end: day(2, 22), venue: L('Ho Thi Ky Food Street', 'Phố ẩm thực Hồ Thị Kỷ'), address: L('District 10, HCMC', 'Quận 10, TP.HCM'), city: 'hcm', price: 50_000, thumb: 'evCollage', organizerId: 'o2', going: 80, mapX: 900, mapY: 700, lat: 10.7646, lng: 106.68 },
+  { id: 'e10', title: L('Contemporary Art Exhibition', 'Triển lãm Nghệ thuật Đương đại'), category: 'art', start: day(-10, 9), end: day(-10, 18), venue: L('Heritage Space', 'Heritage Space'), address: L('Dong Da, Hanoi', 'Đống Đa, Hà Nội'), city: 'hanoi', price: 100_000, thumb: 'evLeadership', organizerId: 'o2', going: 45, mapX: 800, mapY: 230, lat: 21.0181, lng: 105.8155 },
 ];
 
 const REVIEWS = [
@@ -201,6 +204,8 @@ async function main() {
         going: e.going,
         mapX: e.mapX,
         mapY: e.mapY,
+        lat: e.lat,
+        lng: e.lng,
         searchText: eventSearchText(e),
       },
     });
